@@ -4,6 +4,7 @@ GEPRIS crawler
 This is a fork of the GEPRIS crawler developed at FZ Jülich (https://gitlab-public.fz-juelich.de/fdm/gepris-crawler).
 
 Additions:
+
 - Corrected parsing of of disciplines (by using `<br>` in the HTML tree)
 - If `applicants` are found, also save the URL of their page in `applicantsID`
 - Added a crawler for persons that are mentioned in a subset of projects (selected by disciplines)
@@ -12,6 +13,7 @@ Additions:
 - Renamed the Go module to `local-jugit.fz-juelich.de/fdm/gepris-crawler` (for running etc)
 
 Usage:
+
 - Clone the repo
 - Setup a MongoDB (`docker compose up`, see `compose.yaml`)
 - Run the main crawler
