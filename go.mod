@@ -1,4 +1,4 @@
-module jugit.fz-juelich.de/fdm/gepris-crawler
+module local-jugit.fz-juelich.de/fdm/gepris-crawler
 
 go 1.23
 
@@ -17,7 +17,6 @@ require (
 require (
 	github.com/andybalholm/cascadia v1.3.1 // indirect
 	github.com/go-chi/chi/v5 v5.1.0 // indirect
-	github.com/go-chi/httplog/v2 v2.0.9 // indirect
 	github.com/golang-cz/httplog v0.0.0-20241002114323-98e09d6f537a // indirect
 	github.com/golang/snappy v0.0.4 // indirect
 	github.com/google/uuid v1.3.0 // indirect

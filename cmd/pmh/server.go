@@ -12,7 +12,7 @@ import (
 
 	tbr_errors "gitlab.com/bronger/tools/errors"
 	"go.mongodb.org/mongo-driver/bson"
-	"jugit.fz-juelich.de/fdm/gepris-crawler/internal/options"
+	"local-jugit.fz-juelich.de/fdm/gepris-crawler/internal/options"
 	"jugit.fz-juelich.de/fdm/pmh-server"
 )
 

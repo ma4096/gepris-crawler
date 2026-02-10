@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"regexp"
+	"strings"
 
 	"github.com/PuerkitoBio/goquery"
 	tbr_errors "gitlab.com/bronger/tools/errors"
@@ -135,6 +136,7 @@ type projectPerson struct {
 	projectBase
 	applicants []string
 	partPeople []string
+	applicantsID []string
 }
 
 // scanDocument fills the internal data fields of the project with the data
@@ -143,8 +145,8 @@ func (project *projectPerson) scanDocument(logger tbr_logging.Logger, doc *goque
 	if err := project.projectBase.scanDocument(logger, doc); err != nil {
 		return err
 	}
-	if results := parseLinkList(doc.Find(`span.name`).FilterFunction(filterByRegexp(applicantRegexp)).
-		Next()); len(results) == 0 {
+	if results := parseLinkListWithLink(doc.Find(`span.name`).FilterFunction(filterByRegexp(applicantRegexp)).
+		Next()); len(results[0]) == 0 {
 		whitelist := []string{"5336466", "5382838", "5395416", "5449328", "5449334", "5449348", "29528568",
 			"463409137", "495365311"}
 		if slices.Contains(whitelist, project.identifier) {
@@ -153,12 +155,16 @@ func (project *projectPerson) scanDocument(logger tbr_logging.Logger, doc *goque
 			return fmt.Errorf("no applicant found")
 		}
 	} else {
-		project.applicants = results
+		project.applicants = results[0]
+		project.applicantsID = results[1]
 	}
 	project.partPeople = parseLinkList(doc.Find(`span.name`).FilterFunction(filterByRegexp(partPeopleRegexp)).Next())
 	if len(project.partPeople) != 0 {
 		logger.Debug("Found participating people", "number", len(project.partPeople))
 	}
+
+	fmt.Println(project.applicants)
+	fmt.Println(project.applicantsID)
 	return nil
 }
 
@@ -168,6 +174,7 @@ func (project projectPerson) updateMongo() (bson.M, bson.M) {
 	filter, update := project.projectBase.updateMongo()
 	update["type"] = "personal"
 	update["applicants"] = project.applicants
+	update["applicantsID"] = project.applicantsID
 	update["partPeople"] = project.partPeople
 	return filter, update
 }
@@ -182,6 +189,7 @@ func (project projectPerson) isDifferent(oldProject map[string]any) bool {
 	return project.projectBase.isDifferent(oldProject) ||
 		oldProject["type"].(string) != "personal" ||
 		!equal(project.applicants, oldProject["applicants"]) ||
+		!equal(project.applicantsID, oldProject["applicantsID"]) ||
 		!equal(project.partPeople, oldProject["partPeople"])
 }
 
@@ -367,12 +375,31 @@ func equal(a []string, b any) bool {
 
 // parseDisciplines returns all disciplines (“Fachbereiche”) found in doc.
 func parseDisciplines(doc *goquery.Document) (disciplines []string) {
+
+	// parser to ignore empty lines in string
+	ignore_empty_entries := func(c rune) bool {
+		return c == '\n'
+	}
+
 	doc.Find(`span.name`).FilterFunction(filterByRegexp(disciplineRegexp)).Next().
 		FilterFunction(func(i int, s *goquery.Selection) bool {
 			return s.Nodes[0].Type == 3
 		}).Each(func(i int, s *goquery.Selection) {
-		disciplines = append(disciplines, normalizeString(s.Text()))
-	})
+			
+			// correct splitting of disciplines by new line character
+			list_of_disciplines := strings.FieldsFunc(s.Text(), ignore_empty_entries)
+			for index, element := range list_of_disciplines {
+				list_of_disciplines[index] = strings.TrimSpace(element)
+			}
+
+			// List of disciplines always has a last entry that is an empty string.
+			len_lod := len(list_of_disciplines)
+			if len_lod > 0 && len(list_of_disciplines[len_lod-1]) == 0 {
+				list_of_disciplines = list_of_disciplines[:len_lod-1]
+			}
+
+			disciplines = list_of_disciplines// append(disciplines, normalizeString(s.Text()))
+		})
 	return
 }
 
@@ -383,6 +410,21 @@ func parseLinkList(s *goquery.Selection) (elements []string) {
 	s.Find("a.intern").Each(func(i int, s *goquery.Selection) {
 		elements = append(elements, normalizeString(s.Text()))
 	})
+	return
+}
+
+func parseLinkListWithLink(s *goquery.Selection) (elements [][]string) {
+	names := []string{}
+	hrefs := []string{}
+	s.Find("a.intern").Each(func(i int, s *goquery.Selection) {
+		href, _ := s.Attr("href")
+		names = append(names, normalizeString(s.Text()))
+		hrefs = append(hrefs, normalizeString(href))
+	})
+
+	elements = [][]string{names, hrefs}
+	//elements = append(elements, names)
+	//elements = append(elements, hrefs)
 	return
 }
 

@@ -1,6 +1,31 @@
 GEPRIS crawler
 ==============
 
+This is a fork of the GEPRIS crawler developed at FZ Jülich (https://gitlab-public.fz-juelich.de/fdm/gepris-crawler).
+
+Additions:
+- Corrected parsing of of disciplines (by using `<br>` in the HTML tree)
+- If `applicants` are found, also save the URL of their page in `applicantsID`
+- Added a crawler for persons that are mentioned in a subset of projects (selected by disciplines)
+  - This crawler is implemented in python, so it has a defacto rate limiter ;)
+  - See `persons/main.py` for details
+- Renamed the Go module to `local-jugit.fz-juelich.de/fdm/gepris-crawler` (for running etc)
+
+Usage:
+- Clone the repo
+- Setup a MongoDB (`docker compose up`, see `compose.yaml`)
+- Run the main crawler
+  - `go run loca-jugit.fz-juelich.de/fdm/gepris-crawler/cmd/crawler@latest`
+  - Recommend setting the debug flag (`export CRAWLER_DEBUG=1`) before, see below
+- Somehow select a subset of interesting projects by disciplines and save to a .txt file
+  - Set `SELECTED_DISCIPLINES` env to the filename
+- Run the person crawler (`persons/main.py`)
+  - This always caches the websites!
+- The final result should by entries in the database collections `projects` and `persons`.
+
+
+Below is the original README from the authors:
+
 Goal
 ----
 

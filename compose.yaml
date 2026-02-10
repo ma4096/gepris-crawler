@@ -1,0 +1,7 @@
+services:
+  mongodb:
+    image: mongo:latest
+    ports:
+      - 27017:27017
+    volumes:
+      - ${PWD}/mongodb_data_volume:/data/db

@@ -24,7 +24,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	mongodb "go.mongodb.org/mongo-driver/mongo"
 	mongoopts "go.mongodb.org/mongo-driver/mongo/options"
-	"jugit.fz-juelich.de/fdm/gepris-crawler/internal/options"
+	"local-jugit.fz-juelich.de/fdm/gepris-crawler/internal/options"
 	"jugit.fz-juelich.de/fdm/pmh-server/mongo"
 )
 
